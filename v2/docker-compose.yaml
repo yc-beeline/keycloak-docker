@@ -1,7 +1,7 @@
 name: keycloak-app
 services:
   web:
-    image: nginx:1.28.0-alpine
+    image: nginx:alpine
     restart: unless-stopped
     ports:
       - "80:80"
@@ -19,17 +19,17 @@ services:
       - keycloak
   certbot:
     container_name: certbot
-    image: certbot/certbot:v2.11.0
+    image: certbot/certbot:v5.12.1
     depends_on:
       - web
     command: >-
-      certonly --reinstall --webroot --webroot-path=/var/www/certbot --email ${EMAIL} --agree-tos --no-eff-email -d ${KC_HOSTNAME}
+      certonly --non-interactive --reinstall --webroot --webroot-path=/var/www/certbot --email ${EMAIL} --agree-tos --no-eff-email -d ${KC_HOSTNAME}
     volumes:
       - ./letsencrypt:/etc/letsencrypt
       - ./certbot/data:/var/www/certbot
 
   postgres:
-    image: postgres:16.2
+    image: postgres:16.16
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
@@ -48,7 +48,7 @@ services:
     restart: always
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.2.4
+    image: quay.io/keycloak/keycloak:26.8
     command: start --proxy-headers xforwarded --hostname-strict false --http-enabled true
     environment:
       KC_HOSTNAME: ${KC_HOSTNAME}
